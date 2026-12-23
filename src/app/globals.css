@@ -1,26 +1,326 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-poppins);
+
+  --color-accent: #e51a4b;
+  --color-accent-2: #e02951;
+  --color-ink: #070a0f;
+  --color-ink-2: #32353b;
+  --color-dark: #0b1310;
+  --color-navy: #0a0d14;
+  --color-cream: #f4f2f1;
+  --color-mist: #eff4f7;
+  --color-muted: #a0a1a1;
+  --color-line: #ececec;
 }
 
-@media (prefers-color-scheme: dark) {
+/* Fluid horizontal gutter: 16-40px on phones/tablets, up to the design's
+   160px on wide desktops. Keeps content from hitting the edges or overflowing. */
+:root {
+  --gutter: clamp(16px, 4vw, 40px);
+}
+
+@media (min-width: 1280px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: clamp(64px, 11.1vw, 160px);
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Rotated award thumbnail: swaps the image box dimensions so a 90deg clockwise
+   rotation fills the 180px-tall frame exactly (no gaps or letterboxing). */
+.award-thumb--rotated {
+  container-type: inline-size;
+}
+
+.award-image--rotated {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 180px !important;
+  height: 100cqw !important;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hero: always exactly one viewport tall.                                     */
+/* Type, spacing and control sizes are clamped against BOTH viewport width and  */
+/* small-viewport height (svh), so the header, copy, tabs and search widget     */
+/* all fit on phones, landscape phones, tablets, laptops and ultrawide screens  */
+/* without any overflow or scrolling.                                          */
+/* -------------------------------------------------------------------------- */
+.hero {
+  --header-py: clamp(10px, min(1.6vw, 2.2svh), 30px);
+  --header-logo-h: clamp(28px, min(4.5vw, 6svh), 60px);
+  --header-pill-h: clamp(34px, min(4.8vw, 6.5svh), 68px);
+  --header-pill-px: clamp(14px, min(2.6vw, 3.6svh), 36px);
+  --header-pill-text: clamp(12px, min(1.2vw, 1.6svh), 16px);
+
+  --hero-pt: clamp(8px, 2svh, 28px);
+  --hero-pb: clamp(12px, 3svh, 44px);
+  --hero-eyebrow: clamp(10px, min(2vw, 2.7svh), 29px);
+  --hero-h1-a: clamp(28px, min(4.3vw, 5.8svh), 64px);
+  --hero-h1-b: clamp(18px, min(2.65vw, 3.7svh), 40px);
+  --hero-copy: clamp(10.5px, min(3.1vw, 2svh), 20px);
+  --hero-tab-h: clamp(34px, min(4vw, 5.4svh), 66px);
+  --hero-tab-text: clamp(12px, min(1.5vw, 2svh), 24px);
+  --hero-panel-py: clamp(12px, min(2.2vw, 3svh), 32px);
+  --hero-panel-px: clamp(14px, min(4vw, 5svh), 60px);
+  --hero-label: clamp(11px, min(1.5vw, 2svh), 22px);
+  --hero-input: clamp(12px, min(1.6vw, 2svh), 20px);
+  --hero-btn-h: clamp(38px, min(4.5vw, 7svh), 72px);
+  --hero-btn-text: clamp(12px, min(1.4vw, 1.9svh), 20px);
+  --hero-gap: clamp(4px, 1.2svh, 16px);
+  --hero-gap-search: clamp(12px, 3svh, 64px);
+  --hero-field-gap: clamp(10px, 2svh, 24px);
+  --hero-divider-px: clamp(16px, 3.6vw, 52px);
+
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Fallback for browsers without small/large dynamic viewport units. */
+@supports not (height: 100svh) {
+  .hero {
+    --header-py: clamp(10px, min(1.6vw, 2.2vh), 30px);
+    --header-logo-h: clamp(28px, min(4.5vw, 6vh), 60px);
+    --header-pill-h: clamp(34px, min(4.8vw, 6.5vh), 68px);
+    --header-pill-px: clamp(14px, min(2.6vw, 3.6vh), 36px);
+    --header-pill-text: clamp(12px, min(1.2vw, 1.6vh), 16px);
+
+    --hero-pt: clamp(8px, 2vh, 28px);
+    --hero-pb: clamp(12px, 3vh, 44px);
+    --hero-eyebrow: clamp(10px, min(2vw, 2.7vh), 29px);
+    --hero-h1-a: clamp(28px, min(4.3vw, 5.8vh), 64px);
+    --hero-h1-b: clamp(18px, min(2.65vw, 3.7vh), 40px);
+    --hero-copy: clamp(10.5px, min(3.1vw, 2vh), 20px);
+    --hero-tab-h: clamp(34px, min(4vw, 5.4vh), 66px);
+    --hero-tab-text: clamp(12px, min(1.5vw, 2vh), 24px);
+    --hero-panel-py: clamp(12px, min(2.2vw, 3vh), 32px);
+    --hero-panel-px: clamp(14px, min(4vw, 5vh), 60px);
+    --hero-label: clamp(11px, min(1.5vw, 2vh), 22px);
+    --hero-input: clamp(12px, min(1.6vw, 2vh), 20px);
+    --hero-btn-h: clamp(38px, min(4.5vw, 7vh), 72px);
+    --hero-btn-text: clamp(12px, min(1.4vw, 1.9vh), 20px);
+    --hero-gap: clamp(4px, 1.2vh, 16px);
+    --hero-gap-search: clamp(12px, 3vh, 64px);
+    --hero-field-gap: clamp(10px, 2vh, 24px);
+  }
+}
+
+.hero-inner {
+  min-height: 0;
+}
+
+/* Full-width vertical shade on small screens where text spans the hero;
+   left-to-right shade on larger screens where text sits on the left. */
+.hero-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.72) 48%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .hero-shade {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.62) 30%,
+      rgba(0, 0, 0, 0.18) 60%,
+      rgba(0, 0, 0, 0) 82%
+    );
+  }
+}
+
+.hero-eyebrow {
+  font-size: var(--hero-eyebrow);
+  line-height: 1.25;
+}
+
+.hero-title-1 {
+  font-size: var(--hero-h1-a);
+  line-height: 1.12;
+  margin-top: var(--hero-gap);
+}
+
+.hero-title-2 {
+  font-size: var(--hero-h1-b);
+  line-height: 1.2;
+}
+
+.hero-copy {
+  font-size: var(--hero-copy);
+  line-height: 1.55;
+  margin-top: var(--hero-gap);
+}
+
+.hero-search {
+  margin-top: var(--hero-gap-search);
+}
+
+.hero-tab {
+  height: var(--hero-tab-h);
+  font-size: var(--hero-tab-text);
+}
+
+.hero-panel {
+  padding: var(--hero-panel-py) var(--hero-panel-px);
+}
+
+.hero-label {
+  font-size: var(--hero-label);
+}
+
+.hero-select,
+.hero-input {
+  font-size: var(--hero-input);
+}
+
+.hero-cta {
+  height: var(--hero-btn-h);
+  font-size: var(--hero-btn-text);
+}
+
+.hero-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hero-field-gap);
+}
+
+.hero-field {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .hero-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    align-items: center;
+    gap: 0;
+  }
+
+  .hero-field--where,
+  .hero-cta-wrap {
+    border-left: 1px solid #e3e3e3;
+    padding-left: var(--hero-divider-px);
+    margin-left: var(--hero-divider-px);
+  }
+
+  .hero-cta {
+    width: clamp(150px, 18vw, 262px);
+  }
+}
+
+/* Landscape phones and other short, wide viewports: one compact field row. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .hero {
+    --hero-gap-search: clamp(8px, 2svh, 16px);
+    --hero-divider-px: clamp(12px, 3vw, 24px);
+  }
+
+  .hero-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+    align-items: center;
+    gap: 0;
+  }
+
+  .hero-field--where,
+  .hero-cta-wrap {
+    border-left: 1px solid #e3e3e3;
+    padding-left: var(--hero-divider-px);
+    margin-left: var(--hero-divider-px);
+  }
+
+  .hero-cta {
+    width: auto;
+    padding-inline: clamp(14px, 3vw, 28px);
+    white-space: nowrap;
+  }
+}
+
+/* Very short viewports (e.g. small landscape phones): tighten everything. */
+@media (max-height: 360px) {
+  .hero {
+    --header-py: 6px;
+    --header-logo-h: 24px;
+    --header-pill-h: 28px;
+    --header-pill-px: 12px;
+    --header-pill-text: 11px;
+    --hero-pt: 4px;
+    --hero-pb: 6px;
+    --hero-eyebrow: 9px;
+    --hero-h1-a: 22px;
+    --hero-h1-b: 15px;
+    --hero-copy: 9px;
+    --hero-tab-h: 28px;
+    --hero-tab-text: 11px;
+    --hero-panel-py: 8px;
+    --hero-panel-px: 12px;
+    --hero-label: 10px;
+    --hero-input: 11px;
+    --hero-btn-h: 30px;
+    --hero-btn-text: 11px;
+    --hero-gap: 3px;
+    --hero-gap-search: 8px;
+    --hero-field-gap: 6px;
+  }
+
+  .hero-copy {
+    line-height: 1.35;
+  }
 }
