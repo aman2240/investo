@@ -1,86 +1,77 @@
-# InvestoXpert — Frontend Assignment
+# InvestoXpert — Homepage
 
-A responsive Next.js frontend built from the InvestoXpert Figma file. It has one page: the homepage.
+A responsive single-page Next.js frontend for InvestoXpert, built from the Figma design.
 
-## Live pages (local)
+## Setup
 
-| Route | Page | Figma frame |
-| --- | --- | --- |
-| `/` | Homepage | Home (`1:12437`) |
-
-## Tech stack
-
-- **Next.js 16.5.3** (App Router, Turbopack)
-- **React 19.3.1**
-- **Tailwind CSS 4.3.3** (design tokens in `src/app/globals.css`)
-- **JavaScript only** (`.js` / `.jsx`), no TypeScript files
-- Font: **Poppins** via `next/font/google` (300, 400, 500, 600, 700)
-- Accent colour: `#e51a4b`
-
-## Run locally
+Requirements: **Node.js 20.9+** and npm.
 
 ```bash
 npm install
-npm run dev      # http://127.0.0.1:3000
-npm run build    # production build
-npm run start    # serve the production build
-npm run lint
+npm run dev      # http://localhost:3000
 ```
 
-## Folder structure
+Other commands:
+
+```bash
+npm run build    # production build (statically prerenders /)
+npm run start    # serve the production build
+npm run lint     # ESLint
+```
+
+## Tech stack
+
+- **Next.js 16.5.3** — App Router, Turbopack
+- **React 19.3.1**
+- **Tailwind CSS 4.3.3** via `@tailwindcss/turbopack` (configured in `next.config.mjs`)
+- **JavaScript only** (`.js` / `.jsx`, no TypeScript); `@/*` → `./src/*` alias in `jsconfig.json`
+- **Poppins** via `next/font/google`, accent `#e51a4b`
+
+## Implementation approach
+
+**App Router, mostly Server Components.** `src/app/layout.js` provides the root layout (font, metadata) and `src/app/page.js` composes the homepage sections. Everything without `"use client"` renders on the server and is statically prerendered at build time (`npm run build` shows `○ /`). Only three components opt into client-side interactivity:
+
+| Component | Client state |
+| --- | --- |
+| `src/components/home/Hero.jsx` | Background crossfade carousel (6 s, pauses when tab hidden, respects reduced motion) and Buy / Rent / AI tabs |
+| `src/components/home/FeaturedProjects.jsx` | Filter pills |
+| `src/components/home/FaqConversation.jsx` | FAQ accordion |
+
+**Data-driven content.** All copy and image paths live in `src/data/home.js` and `src/data/images.js`; sections map over those arrays, so text and assets can be changed without editing component markup.
+
+**Responsive layout.**
+- Mobile-first Tailwind utilities plus a fluid `--gutter` (`16–40px` on phones/tablets, up to `160px` on wide desktops) shared by `Container`, `Header`, and `Hero`.
+- The hero is locked to one viewport (`100svh`/`100dvh`), with its header, typography, spacing, tabs, and search widget sized by `clamp()` against **both** viewport width and small-viewport height. This keeps the entire hero visible on phones, landscape phones, tablets, laptops, and ultrawide screens without scrolling or clipping.
+- Sections below use flexible grids, `minmax(0, …)` tracks, `min-w-0`, and contained horizontal carousels to avoid horizontal overflow at any width. `overflow-x: clip` on `html, body` is a safety net.
+- One award thumbnail is flagged `rotate: 90` in `src/data/home.js` and rotated with `object-contain` via CSS in `src/app/globals.css`.
+
+**Images and accessibility.** `next/image` is used throughout with `sizes` on every image and `priority` only on the first hero slide. The page uses proper landmarks, one `<h1>`, labelled controls, visible focus rings, and a `prefers-reduced-motion` fallback that disables the hero rotation and transitions.
+
+## From Figma to code
+
+1. **Audited the frames** in `design/hero/*.webp` for exact copy, section order, and tokens (Poppins, `#e51a4b`, container width, type scale); measured at 1440 and derived mobile/tablet rules where frames were missing.
+2. **Exported clean assets** (no text baked into photos) into `public/images/`, named after their Figma image hashes in `src/data/images.js`.
+3. **Mapped tokens** into `@theme inline` in `src/app/globals.css` and `next/font/google` in `src/app/layout.js`.
+4. **Split the design into data-driven components**: shared `Header`/`Footer`/`Container`/`Icon`, 14 section components in `src/components/home/`, and copy in `src/data/home.js`.
+5. **Rebuilt the hero** with the six clean photos crossfading under a left-to-right black shadow, with the header and search widget staying fixed above the slides.
+6. **Adapted for all screens** with fluid gutters, a viewport-locked hero sized by width and height clamps, and flexible grids/carousels; added `"use client"` only for the three interactive widgets.
+
+## Project structure
 
 ```
 src/
   app/
-    layout.js                 Root layout, Poppins, metadata
-    globals.css               Tailwind import + colour tokens
-    page.js                   Homepage (composes home sections)
+    layout.js, globals.css, page.js   Root layout, tokens/styles, homepage
   components/
-    Header.jsx, Footer.jsx    Shared header (3 variants) and footer
-    home/                     Homepage sections (Hero, FeaturedProjects, ...)
-    listing/                  Shared project listing (filters, sort, pagination, map card)
-    project/                  Project detail sections
-    careers/sections.jsx      Careers sections
-    ui/                       Container, Icon (inline SVG set)
-  data/                       All page copy and image paths
-public/images/                Images exported from Figma, grouped by page
+    Header.jsx, Footer.jsx            Shared header (overlay/solid) and footer
+    home/                             Hero and 13 homepage sections
+    ui/                               Container, Icon (inline SVG set)
+  data/
+    home.js, images.js                Copy and image path maps
+public/images/                        Logos and homepage photos
 ```
-
-## How the data works
-
-All copy and image paths live in `src/data/*.js`. Components read from these files, so text and image changes do not need component edits.
-
-- `src/data/home.js` — homepage copy
-- `src/data/images.js` — homepage image map
-
-## Server and Client components
-
-- **Server Components (default):** pages, section layouts, Footer, Highlights, careers sections, listing cards and map card. They render on the server and send no JavaScript for themselves.
-- **Client Components (`"use client"`):** only parts that need state or events:
-  - `Header` — mobile menu drawer
-  - `Hero` — background slider and Buy / Rent / AI tabs
-  - `FeaturedProjects`, `FaqConversation` — filter pills and accordion
-  - `Listing` — filters, budget range, sort, pagination, saved hearts, mobile filter drawer
-  - `ProjectTop` — gallery, enquiry form tabs
-  - `PlansAmenities` — About "Read more", floor plan tabs, amenity tabs and show all
-  - `Connectivity` — EMI calculator (working EMI formula)
-  - `ProjectExtras` — sliders and FAQ accordion
-  - `StickyBar` — mobile sticky bottom bar on the project page
-- **Dynamic routes** (`[slug]`) use `generateStaticParams` for known slugs, `generateMetadata` for page titles, and `notFound()` for unknown slugs. `params` is a Promise in Next.js 16, so pages use `await params`. Each route exports `instant = false` because it reads `params` (required by Next.js Cache Components).
-
-## Features that work
-
-- Homepage hero slider (6 images, 6 s per slide, pauses when the tab is hidden, stops for reduced motion)
-- Homepage project filter pills, FAQ accordion
-- Listing: property type, BHK, budget range slider, possession, text search, sort by price, pagination, per-page count, save (heart) toggle, map preview switching on card hover, mobile filter drawer
-- Project page: photo gallery, enquiry form (client-side only), floor plan tabs, master plan, amenity tabs with "View all amenities", EMI calculator, same-area and video sliders, FAQ accordion, mobile sticky bar
 
 ## Notes and limits
 
-- **Sample data:** The Figma design shows 120 projects in Noida and "12 results" for ACE Group India. Only the projects visible in the Figma frames were exported, so each listing has 4 sample projects. Headings keep the Figma numbers; pagination uses the real items.
-- **One sample per template:** One city (`noida`), one developer (`ace-group-india`) and one project (`eldeco-7-peaks`) are implemented. Other slugs return the 404 page.
-- **Forms:** There is no backend. The project enquiry form validates fields and shows a thank-you message on the client.
-- **Copy:** Figma spellings are kept in some places (for example "Resendential", "Search devloper", "Indoor ganes"). Where Figma text was cut short, short answers were written for the FAQ accordion and marked with comments in `src/data/project.js`. The "4BHK | 2850 sq.ft." floor plan label was changed from Figma's "3BHK | 2850 sq.ft." so it matches the 4BHK tab.
-- **Mobile layouts:** The Figma file has a mobile frame only for the project page. Other pages use layouts derived from the desktop frames.
-- **Images:** Images are compressed copies of Figma fills (about 32 MB in total). The `design/` folder and `.figma-cache/` are local reference and tooling folders. `.figma-cache/` is gitignored because it holds the Figma token.
-- **Not built:** The event popup design (`design/hero/event-popup.webp`) and the "Open positions" job cards variant are not included, since they are not part of the main visible page frames.
+- Static frontend with no backend; form/CTA links are placeholders (`#`) and filter tabs are UI-only.
+- Figma reference folders (`design/`, `.figma-cache/`) and local working notes (`prompts/`, `plan.md`, `AGENTS.md`) are kept out of the deployment build; `.figma-cache/`, `prompts/`, `plan.md`, and `AGENTS.md` are gitignored.
